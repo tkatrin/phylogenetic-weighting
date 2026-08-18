@@ -1,0 +1,2 @@
+-r requirements-analysis.txt
+fair-esm==2.0.0

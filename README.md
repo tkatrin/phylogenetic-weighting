@@ -1,184 +1,112 @@
-# PLM Phylogenetic Weighting
+# Phylogenetic weighting without alignment
 
-Проект посвящён исследованию того, можно ли использовать protein language models для приближённого восстановления филогенетических весов белковых последовательностей.
+Исследовательский проект о предсказании весов белковых последовательностей без предварительного множественного выравнивания и построения дерева.
 
-Основная идея работы:
-
-```text
-protein sequence -> PLM embedding -> phylogenetic weight
-```
-
-В проекте исследуется, насколько филогенетическая информация сохраняется в embedding space современных protein language models и можно ли использовать эту информацию для восстановления различных вариантов phylogenetic weighting без явного построения дерева.
-
-## Что исследуется
-
-Работа фокусируется на нескольких вопросах:
-
-- содержат ли PLM embeddings филогенетический сигнал;
-- насколько embedding distance связан с tree distance;
-- можно ли восстанавливать phylogenetic weights по embeddings;
-- какие локальные свойства embedding space наиболее информативны;
-- как качество зависит от размера семейства;
-- насколько ranking-based подходы лучше regression.
-
-## Используемые модели
-
-### Protein language models
-
-- ESM2 8M
-- ESM2 35M
-
-### Phylogenetic weighting targets
-
-- branch sharing
-- mean tree distance
-- terminal branch
-
-## Используемые подходы
-
-### Unsupervised methods
-
-Используются density-based методы на embedding space:
-- mean distance;
-- kNN distance;
-- kernel density;
-- graph density.
-
-### Supervised methods
-
-Используются:
-- regression;
-- pairwise ranking;
-- gradient boosting rankers;
-- feature ablation.
-
-## Данные
-
-В качестве источника белковых семейств используется база Pandit.
-
-Конфигурация по умолчанию:
-- 300 семейств;
-- средний размер семейства около 500 последовательностей;
-- разделение train/test выполняется по семействам, а не по отдельным последовательностям.
-
-## Структура репозитория
+Актуальный pipeline:
 
 ```text
-configs/
-    конфигурации экспериментов
-
-scripts/
-    запуск отдельных этапов pipeline
-
-src/plm_phylo_weighting/
-
-    data/
-        загрузка и парсинг Pandit
-
-    weights/
-        методы взвешивания
-
-    plm/
-        работа с ESM2 и embeddings
-
-    models/
-        regression и ranking модели
-
-    experiments/
-        экспериментальные блоки
-
-    evaluation/
-        метрики и корреляции
-
-    plots/
-        построение графиков
-
-    summaries/
-        итоговые таблицы
-
-data/
-    локальные данные
-
-results/
-    результаты экспериментов
-
-models/
-    сохранённые модели
+raw protein sequences
+        ↓
+SaAMPLIFY-120M residue embeddings
+        ↓
+multiscale family-density model
+        ↓
+per-sequence balancing weights
 ```
 
-## Основные экспериментальные блоки
+Цель весов — уменьшить влияние избыточно представленных близких последовательностей и повысить вклад редких представителей семейства. Референсной целью служат GSC94-веса, рассчитанные по филогенетическому дереву.
 
-### Phylogenetic signal
+## Главный результат
 
-Исследуется связь:
-- embedding distance vs tree distance;
-- local PLM features vs phylogenetic weights.
+Финальная проверка скорости проведена на 200 новых PANTHER v19-семействах, которые не использовались при обучении или выборе архитектуры: 24 648 последовательностей, нулевое пересечение семейств и точных последовательностей с предыдущими данными.
 
-### Supervised prediction
+| Pipeline от сырого FASTA | Полное время, с |
+|---|---:|
+| **SaAMPLIFY multiscale** | **1167,0** |
+| Frozen hybrid SaAMPLIFY / MAFFT + Henikoff | 1392,6 |
+| MAFFT + Henikoff | 2076,8 |
+| MAFFT + clustering | 2101,2 |
 
-Исследуется восстановление phylogenetic weights с помощью:
-- regression;
-- pairwise ranking;
-- boosting rankers.
+SaAMPLIFY оказалась на 43,8% быстрее MAFFT + Henikoff и выиграла в 135 из 200 семейств. Преимущество сосредоточено в семействах, для которых `mafft --auto` использует итеративное уточнение. В быстром режиме FFT-NS-2 MAFFT остаётся быстрее.
 
-### Feature ablation
+На предыдущем независимом confirmation-200 многомасштабная модель также прошла заранее зафиксированный критерий качества: она улучшила representation-weighted RMSE, quantile-balanced MAE и ошибку Neff относительно Henikoff, сохранив Phylogenetic Z2 в пределах 5% допуска.
 
-Проверяется вклад:
-- PCA features;
-- density features;
-- rank features.
+Полная интерпретация и ограничения:
 
-### Size analysis
+- [финальная проверка скорости](reports/research/PANTHER_ALIGNMENT_RULE_CONFIRMATION_RU.md);
+- [масштабирование MAFFT и вычислительная сложность](reports/research/PANTHER_ALIGNMENT_SCALING_RU.md);
+- [независимая проверка multiscale-модели](reports/research/PANTHER_MULTISCALE_CONFIRMATION_RU.md);
+- [индекс всех экспериментов](RESEARCH_RESULTS.md).
 
-Исследуется влияние размера семейства на качество модели.
+## Структура
+
+```text
+analysis/                  исходный код экспериментов и моделей
+tests/                     134 unit/integrity tests
+notebooks/research/        чистые и выполненные исследовательские ноутбуки
+reports/research/          отчёты по всем этапам исследования
+reports/data/              компактные итоговые таблицы и протоколы
+reports/figures/           итоговые рисунки
+data/                      локальные исходные данные, не хранятся в Git
+models/                    checkpoints, не хранятся в Git
+results/                   тяжёлые вычислительные артефакты, не хранятся в Git
+```
+
+Подробности: [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md).
 
 ## Установка
 
-```bash
-pip install -r requirements.txt
-pip install -e .
-```
-
-## Полный запуск
+Основная среда анализа:
 
 ```bash
-python scripts/run_full_pipeline.py --config configs/default.yaml
+python3.12 -m venv .venv-analysis
+source .venv-analysis/bin/activate
+pip install -r requirements-analysis.txt
 ```
 
-## Основные выходные файлы
+Для SaAMPLIFY:
 
-```text
-selected_families.csv
-phylo_weights.csv
-
-embedding_tree_distance_correlation_summary.csv
-
-density_features_vs_phylo_weights_summary.csv
-
-unsupervised_summary.csv
-supervised_summary.csv
-pairwise_summary.csv
-ranker_summary.csv
-
-feature_ablation_summary.csv
-
-size_analysis_summary.csv
-size_correlation_summary.csv
-
-final_summary.csv
+```bash
+pip install -r requirements-amplify-120m.txt
 ```
 
-## Идея работы
+ESM-2 150M использует отдельную среду из-за конфликта Python-пакетов `esm` и `fair-esm`:
 
-Большинство существующих работ по теме PLM и филогении исследуют:
-- reconstruction of phylogenetic trees;
-- evolutionary distances;
-- homology detection.
+```bash
+python3.12 -m venv .venv-esm2
+source .venv-esm2/bin/activate
+pip install -r requirements-esm2-150m.txt
+```
 
-В отличие от них, данный проект исследует задачу восстановления phylogenetic weighting по embedding space protein language models.
+## Проверка
 
-Основной акцент делается на:
-- локальной геометрии embedding space;
-- density-based признаках;
-- pairwise ranking;
-- переносимости между различными белковыми семействами.
+Быстрый воспроизводимый набор проверок не требует скачивания моделей или датасетов:
+
+```bash
+python -m unittest discover -s tests -p 'test_*.py'
+```
+
+Основные исполняемые этапы доступны как Python-модули. Параметры каждого этапа можно посмотреть через `--help`, например:
+
+```bash
+python -m analysis.run_panther_external_study --help
+python -m analysis.run_panther_sa_embeddings --help
+python -m analysis.refit_panther_multiscale_final --help
+python -m analysis.evaluate_panther_fresh_holdout --help
+python -m analysis.benchmark_panther_alignment_scaling --help
+```
+
+Полный end-to-end запуск требует PANTHER-данных, локального checkpoint SaAMPLIFY и значительного времени. Точные выборки, seeds, версии моделей и критерии раскрытия holdout сохранены в отчётах и JSON-протоколах в `reports/data/`.
+
+## Научная дисциплина
+
+- train, validation и test разделяются по семействам;
+- test-семейства не используются для настройки архитектуры и порогов;
+- предсказания новых holdout сохраняются до доступа к GSC94-целям;
+- результаты пяти seed усредняются без подбора весов на test;
+- отрицательные результаты и post-hoc гипотезы отмечаются явно;
+- датасеты, embeddings и checkpoints не коммитятся в репозиторий.
+
+## Ограничение финального сравнения
+
+Финальная таблица времени является честным сравнением от сырого FASTA и включает построение MSA для классических методов. Вторичная таблица качества на тех же 200 семействах использует классические веса по предоставленным PANTHER MSA. Для единого строгого утверждения «быстрее и качественнее» ещё требуется оценить веса, полученные именно из вновь построенных MAFFT-выравниваний.

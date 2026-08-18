@@ -1,134 +1,55 @@
-# Структура проекта
+# Структура актуального исследования
 
-Репозиторий организован как Python package, а не как набор ноутбуков.
+Старый пакетный pipeline на Pandit/ESM2 удалён. Репозиторий теперь отражает фактически выполненное исследование SaAMPLIFY/PANTHER.
 
-## Основные директории
+## `analysis/`
 
-### configs/
+Исходный код подготовки выборок, вычисления embeddings, моделей, метрик и сравнений.
 
-Конфигурации экспериментов:
-- число семейств;
-- используемые PLM;
-- параметры density methods;
-- train/test split.
+Основные группы модулей:
 
-### scripts/
+- `panther_external_dataset.py`, `run_panther_external_study.py` — получение и проверка PANTHER-семейств;
+- `run_panther_sa_embeddings.py`, `amplify_models.py` — SaAMPLIFY-эмбеддинги и residue summaries;
+- `sa_residue_models.py`, `weight_first_models.py`, `multiscale_hierarchy_models.py` — проверенные архитектуры;
+- `phylogenetic_weight_metrics.py`, `phylo_local.py` — GSC94, Tree-Wasserstein, Z2/Z4 и balancing-метрики;
+- `evaluate_panther_fresh_holdout.py`, `refit_panther_multiscale_final.py` — замороженное обучение и независимые оценки;
+- `benchmark_panther_alignment_scaling.py` — wall-clock сравнение от сырого FASTA;
+- `summarize_*.py` — формирование таблиц и отчётов.
 
-CLI-скрипты для запуска этапов pipeline.
+Файлы `build_*_notebook.py` программно создают соответствующие чистые ноутбуки.
 
-### src/plm_phylo_weighting/
+## `tests/`
 
-Основной код проекта.
+Проверяются:
 
-#### data/
+- корректность GSC94 и филогенетических метрик;
+- grouped splits и отсутствие leakage;
+- архитектуры и сохранение checkpoints;
+- preprocessing и наборы признаков;
+- классические методы;
+- end-to-end runtime decomposition;
+- замороженные правила и критерии подтверждения.
 
-Работа с Pandit:
-- загрузка;
-- парсинг;
-- выбор семейств;
-- проверки данных.
+## `notebooks/research/`
 
-#### weights/
+Пары файлов без суффикса и с суффиксом `-executed`/`_executed` — соответственно чистый воспроизводимый ноутбук и сохранённый результат запуска. Ноутбуки отражают историю гипотез; актуальные выводы следует брать из PANTHER-отчётов, а не из ранних пилотов на 80 семействах.
 
-Методы взвешивания:
-- phylogenetic weighting;
-- clustering weighting;
-- Henikoff weighting;
-- PLM density weighting.
+## `reports/research/`
 
-#### plm/
+Полные русскоязычные отчёты, включая отрицательные результаты. Рекомендуемый порядок чтения приведён в [RESEARCH_RESULTS.md](RESEARCH_RESULTS.md).
 
-Работа с protein language models:
-- загрузка ESM2;
-- вычисление embeddings;
-- caching.
+## `reports/data/`
 
-#### models/
+В Git включены только небольшие данные, необходимые для аудита финального вывода:
 
-ML-модели:
-- regression;
-- pairwise ranking;
-- rankers;
-- feature engineering.
+- замороженный протокол выбора метода;
+- manifest независимых семейств;
+- время каждого семейства;
+- macro- и per-family метрики;
+- bootstrap-сравнения и итоговый JSON.
 
-#### experiments/
+Сырые последовательности, официальные деревья, MSA, embeddings и checkpoints не включены.
 
-Отдельные экспериментальные блоки.
+## Локальные директории
 
-Основные модули:
-- prepare_data.py
-- unsupervised.py
-- supervised.py
-- rankers.py
-- phylo_signal.py
-- local_feature_signal.py
-- feature_ablation.py
-- size_analysis.py
-
-#### evaluation/
-
-Корреляции и метрики качества.
-
-#### plots/
-
-Построение графиков и визуализаций.
-
-#### summaries/
-
-Итоговые таблицы и агрегация результатов.
-
-## Основные новые эксперименты
-
-### phylo_signal.py
-
-Проверяет:
-- embedding distance vs tree distance;
-- наличие филогенетического сигнала в embeddings.
-
-### local_feature_signal.py
-
-Проверяет:
-- связь локальных density features с phylogenetic weights.
-
-### feature_ablation.py
-
-Проверяет:
-- какие признаки действительно важны.
-
-### size_analysis.py
-
-Проверяет:
-- как качество зависит от размера семейства.
-
-## Рекомендуемый порядок запуска
-
-```bash
-python scripts/run_prepare_data.py --config configs/default.yaml
-
-python scripts/run_compute_embeddings.py --config configs/default.yaml
-
-python scripts/run_unsupervised.py --config configs/default.yaml
-
-python scripts/run_phylo_signal.py --config configs/default.yaml
-
-python scripts/run_supervised.py --config configs/default.yaml
-
-python scripts/run_local_feature_signal.py --config configs/default.yaml
-
-python scripts/run_feature_ablation.py --config configs/default.yaml
-
-python scripts/run_rankers.py --config configs/default.yaml
-
-python scripts/run_size_analysis.py --config configs/default.yaml
-
-python scripts/run_make_summary.py --config configs/default.yaml
-```
-
-## Что не нужно загружать в git
-
-Не рекомендуется загружать:
-- raw data;
-- embeddings;
-- model checkpoints;
-- большие csv результатов;
-- кэшированные модели.
+`data/`, `models/`, `results/` и `analysis_outputs/` игнорируются Git. Они создаются при выполнении pipeline и могут занимать десятки гигабайт.

@@ -1,0 +1,27 @@
+{
+  "method_name": "panther_sa_amplify_120m_pooled_and_residue_summaries",
+  "model_id": "chandar-lab/SaAMPLIFY_120M",
+  "model_revision": "4b3eae68e31178079b9a7df7ab6ddb5eedcad939",
+  "n_families": 200,
+  "n_sequences": 24648,
+  "n_residues": 12241838,
+  "sanitized_residues": 0,
+  "embedding_dimension": 640,
+  "projection_dimension": 128,
+  "projection_seed": 20260729,
+  "max_residues_per_chunk": 1022,
+  "long_sequence_policy": "non-overlapping full-coverage chunks; length-weighted pooled mean and full-sequence projected summaries",
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "model_load_seconds": 0.7946346660028212,
+  "embedding_compute_seconds": 1120.1019796613255,
+  "reused_any_artifacts": false,
+  "used_non_cuda_xformers_compat": true,
+  "patched_non_cuda_attention_reshape": true,
+  "machine": {
+    "system": "Darwin",
+    "release": "25.5.0",
+    "architecture": "arm64"
+  },
+  "software_installation_and_model_download_time_included": false
+}

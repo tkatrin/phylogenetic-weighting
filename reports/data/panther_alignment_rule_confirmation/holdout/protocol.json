@@ -1,0 +1,23 @@
+{
+  "source": "PANTHERDB",
+  "version": 19,
+  "catalog_family_count": 15683,
+  "catalog_page_count": 16,
+  "api_base": "https://pantherdb.org/services/oai/pantherdb",
+  "sample_size": 200,
+  "sampling_seed": 20260802,
+  "minimum_sampling_rank": 1474,
+  "sampling_frame": "uniform without replacement over PANTHER families",
+  "replacement_rule": "next family in the frozen random permutation after a technical parsing failure",
+  "size_filter": null,
+  "tree_rooting": "as_is (official PANTHER reconciled root)",
+  "msa_policy": "uppercase/dash tree-building columns; lower-case/dot columns masked",
+  "split": "all families assigned to test",
+  "pandit_exact_sequence_hashes": 0,
+  "reference_exact_sequence_hashes": 177128,
+  "reference_panther_dirs": [
+    "analysis_outputs/panther_v19_external",
+    "analysis_outputs/panther_v19_fresh_holdout",
+    "analysis_outputs/panther_v19_multiscale_confirmation_holdout"
+  ]
+}
