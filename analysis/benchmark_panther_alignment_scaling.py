@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import platform
 import tempfile
@@ -45,6 +46,70 @@ def _save_rows(rows: list[dict[str, object]], path: Path) -> None:
     frame.to_csv(path, index=False)
 
 
+def alignment_sha256(alignment: dict[str, str], names: list[str]) -> str:
+    """Hash the exact ordered MAFFT alignment used to derive weights."""
+    digest = hashlib.sha256()
+    for name in names:
+        digest.update(name.encode("utf-8"))
+        digest.update(b"\0")
+        digest.update(alignment[name].replace(".", "-").encode("ascii"))
+        digest.update(b"\0")
+    return digest.hexdigest()
+
+
+def save_classical_predictions(
+    path: Path,
+    names: list[str],
+    henikoff: np.ndarray,
+    clustering: np.ndarray,
+    alignment_hash: str,
+) -> None:
+    n = len(names)
+    henikoff = np.asarray(henikoff, dtype=float)
+    clustering = np.asarray(clustering, dtype=float)
+    if henikoff.shape != (n,) or clustering.shape != (n,):
+        raise ValueError("Classical predictions must align with sequence names")
+    if not np.isfinite(np.concatenate([henikoff, clustering])).all():
+        raise ValueError("Classical predictions must be finite")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(
+        {
+            "sequence": names,
+            "henikoff_weight": henikoff,
+            "clustering_weight": clustering,
+            "alignment_sha256": alignment_hash,
+        }
+    ).to_csv(path, index=False, compression="gzip")
+
+
+def classical_prediction_artifact_complete(
+    path: Path,
+    expected_n: int,
+    expected_hash: str | None = None,
+) -> bool:
+    if not path.exists():
+        return False
+    try:
+        frame = pd.read_csv(path)
+    except (OSError, ValueError):
+        return False
+    required = {
+        "sequence",
+        "henikoff_weight",
+        "clustering_weight",
+        "alignment_sha256",
+    }
+    if required - set(frame) or len(frame) != expected_n:
+        return False
+    weights = frame[["henikoff_weight", "clustering_weight"]].to_numpy(dtype=float)
+    hashes = frame["alignment_sha256"].drop_duplicates().astype(str).tolist()
+    if not np.isfinite(weights).all() or np.any(weights < 0) or len(hashes) != 1:
+        return False
+    if not np.allclose(weights.sum(axis=0), expected_n, atol=1e-5):
+        return False
+    return expected_hash is None or hashes[0] == expected_hash
+
+
 def benchmark_panther_alignment_scaling(
     dataset_dir: str | Path,
     embedding_runtime_path: str | Path,
@@ -55,11 +120,15 @@ def benchmark_panther_alignment_scaling(
     mafft_threads: int = 10,
     timeout_seconds: float = 7200,
     reuse: bool = False,
+    save_predictions: bool = False,
 ) -> pd.DataFrame:
     dataset_dir = Path(dataset_dir)
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     result_path = output_dir / "runtime_by_family.csv"
+    prediction_dir = output_dir / "classical_predictions"
+    if save_predictions:
+        prediction_dir.mkdir(parents=True, exist_ok=True)
     manifest = pd.read_csv(dataset_dir / "family_manifest.csv")
     embeddings = pd.read_csv(embedding_runtime_path)
     heads = pd.read_csv(head_runtime_path)
@@ -86,6 +155,20 @@ def benchmark_panther_alignment_scaling(
     existing: list[dict[str, object]] = []
     if reuse and result_path.exists():
         existing = pd.read_csv(result_path).to_dict("records")
+        if save_predictions:
+            existing = [
+                row
+                for row in existing
+                if classical_prediction_artifact_complete(
+                    prediction_dir / f"{row['FAM']}.csv.gz",
+                    int(row["ANO"]),
+                    (
+                        str(row["mafft_alignment_sha256"])
+                        if pd.notna(row.get("mafft_alignment_sha256"))
+                        else None
+                    ),
+                )
+            ]
     completed = {str(row["FAM"]) for row in existing}
     config = load_frozen_clustering_config(classical_protocol_path)
     rows = list(existing)
@@ -110,11 +193,28 @@ def benchmark_panther_alignment_scaling(
         encoded = alignment_matrix(alignment, names)
         encode_seconds = time.perf_counter() - encode_started
         henikoff_started = time.perf_counter()
-        henikoff_weights(encoded)
+        henikoff = henikoff_weights(encoded)
         henikoff_seconds = time.perf_counter() - henikoff_started
         cluster_started = time.perf_counter()
-        _selected_clustering_prediction(encoded, config)
+        clustering = _selected_clustering_prediction(encoded, config)
         cluster_seconds = time.perf_counter() - cluster_started
+        audit_started = time.perf_counter()
+        alignment_hash = alignment_sha256(alignment, names)
+        audit_hash_seconds = time.perf_counter() - audit_started
+        artifact_save_seconds = 0.0
+        artifact_relative_path = None
+        if save_predictions:
+            artifact_path = prediction_dir / f"{family_id}.csv.gz"
+            save_started = time.perf_counter()
+            save_classical_predictions(
+                artifact_path,
+                names,
+                henikoff,
+                clustering,
+                alignment_hash,
+            )
+            artifact_save_seconds = time.perf_counter() - save_started
+            artifact_relative_path = str(artifact_path.relative_to(output_dir))
         shared = (
             float(mafft_timing["mafft_seconds"])
             + float(mafft_timing["alignment_parse_seconds"])
@@ -136,6 +236,10 @@ def benchmark_panther_alignment_scaling(
                 "alignment_encode_seconds": encode_seconds,
                 "henikoff_compute_seconds": henikoff_seconds,
                 "clustering_compute_seconds": cluster_seconds,
+                "mafft_alignment_sha256": alignment_hash,
+                "audit_hash_seconds_not_in_pipeline": audit_hash_seconds,
+                "prediction_artifact_save_seconds_not_in_pipeline": artifact_save_seconds,
+                "prediction_artifact": artifact_relative_path,
                 "henikoff_end_to_end_seconds": shared + henikoff_seconds,
                 "clustering_end_to_end_seconds": shared + cluster_seconds,
                 "sa_embedding_seconds": float(row.embedding_seconds),
@@ -170,6 +274,12 @@ def benchmark_panther_alignment_scaling(
         },
         "sa_model_load_seconds_not_charged_per_family": True,
         "sa_embedding_model_already_loaded": True,
+        "classical_predictions_saved_from_same_mafft_run": save_predictions,
+        "prediction_artifact_io_included_in_pipeline_time": False,
+        "classical_pipeline_time_definition": (
+            "MAFFT wall-clock + alignment parse + alignment encode + "
+            "the selected weighting computation"
+        ),
         "installation_and_download_time_included": False,
     }
     (output_dir / "protocol.json").write_text(json.dumps(summary, indent=2))
@@ -189,6 +299,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--mafft-threads", type=int, default=10)
     parser.add_argument("--timeout-seconds", type=float, default=7200)
     parser.add_argument("--reuse", action="store_true")
+    parser.add_argument(
+        "--save-predictions",
+        action="store_true",
+        help="Persist Henikoff and frozen clustering weights from the timed MAFFT run.",
+    )
     return parser.parse_args()
 
 
@@ -204,6 +319,7 @@ def main() -> None:
         mafft_threads=args.mafft_threads,
         timeout_seconds=args.timeout_seconds,
         reuse=args.reuse,
+        save_predictions=args.save_predictions,
     )
     columns = [
         "FAM",

@@ -1,0 +1,3 @@
+pipeline,previous_total_seconds,current_total_seconds,current_over_previous,median_family_current_over_previous,spearman_between_repeats,current_faster_families,n_families
+mafft_henikoff_end_to_end,2076.815663,902.553366,0.434585,0.434980,0.985469,199,200
+mafft_frozen_clustering_end_to_end,2101.248586,924.131102,0.439801,0.436326,0.986369,199,200

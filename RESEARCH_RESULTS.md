@@ -7,6 +7,7 @@
 3. [Многомасштабная модель](reports/research/PANTHER_MULTISCALE_CONFIRMATION_RU.md) — заранее зафиксированный критерий качества и независимое подтверждение.
 4. [Масштабирование MAFFT](reports/research/PANTHER_ALIGNMENT_SCALING_RU.md) — сложность и область преимущества по скорости.
 5. [Финальная проверка правила](reports/research/PANTHER_ALIGNMENT_RULE_CONFIRMATION_RU.md) — следующие 200 семейств и текущий итог.
+6. [Строгое end-to-end сравнение](reports/research/MAFFT_END_TO_END_QUALITY_CONFIRMATION_RU.md) — веса из реально построенных MAFFT MSA, Хеникафф и clustering отдельно, качество и полное время.
 
 ## Эволюция задачи и метрик
 
@@ -36,13 +37,13 @@
 
 ## Финальные числа
 
-На независимом speed-confirmation holdout из 200 PANTHER-семейств:
+На независимом confirmation holdout из 200 PANTHER-семейств новый строгий запуск дал:
 
 - SaAMPLIFY: 1167,0 с;
-- MAFFT + Henikoff: 2076,8 с;
-- MAFFT + clustering: 2101,2 с;
-- SaAMPLIFY быстрее Henikoff на 43,8%;
-- SaAMPLIFY выигрывает в 135/200 семействах;
-- замороженный hybrid-selector не проходит основной критерий, потому что он медленнее always-SaAMPLIFY.
+- MAFFT + Хеникафф: 902,6 с, включая выравнивание;
+- MAFFT + clustering: 924,1 с, включая выравнивание;
+- модель лучше обоих методов по трём основным метрикам качества и Z2;
+- совместный критерий не пройден, потому что точечное преимущество по времени принадлежит MAFFT;
+- скорость нестабильна между повторами, поэтому до interleaved benchmark нельзя заявлять устойчивое превосходство ни одного pipeline.
 
-Точные строки по семействам и протокол находятся в [`reports/data/panther_alignment_rule_confirmation/`](reports/data/panther_alignment_rule_confirmation/).
+Точные строки по семействам и протокол находятся в [`reports/data/mafft_end_to_end_quality_confirmation/`](reports/data/mafft_end_to_end_quality_confirmation/).
