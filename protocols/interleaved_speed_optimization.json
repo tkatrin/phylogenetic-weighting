@@ -1,0 +1,54 @@
+{
+  "purpose": "reproducible latency comparison and bounded inference optimization",
+  "frozen_on": "2026-08-19",
+  "frozen_before_interleaved_measurements": true,
+  "dataset_role": "disclosed speed-development set; not a fresh quality holdout",
+  "dataset": "PANTHER v19 alignment-rule confirmation families",
+  "families": 200,
+  "repeats": 3,
+  "schedule": "shuffle families per repeat and randomize SaAMPLIFY-versus-MAFFT order within every family",
+  "schedule_seed": 20260819,
+  "warmup": "one excluded run of both pipelines on a small family",
+  "pipelines": {
+    "sa_amplify": "raw sequences -> sanitization -> SaAMPLIFY embeddings -> frozen five-seed multiscale head",
+    "henikoff": "raw sequences -> temporary FASTA -> MAFFT --auto -> parsing -> encoding -> Henikoff weights",
+    "clustering": "raw sequences -> temporary FASTA -> MAFFT --auto -> parsing -> encoding -> frozen clustering weights"
+  },
+  "mafft_command": "mafft --auto --amino --thread 10 --quiet FAMILY.fasta",
+  "sa_config": {
+    "model": "chandar-lab/SaAMPLIFY_120M",
+    "revision": "4b3eae68e31178079b9a7df7ab6ddb5eedcad939",
+    "dtype": "bfloat16",
+    "device": "mps",
+    "token_budget": 8192,
+    "max_batch_size": 128,
+    "max_residues_per_chunk": 1022
+  },
+  "classical_config": {
+    "identity_mode": "gap_ignored",
+    "weighting_mode": "similarity_adjusted",
+    "threshold": 0.55,
+    "power": 0.75
+  },
+  "primary_runtime_estimator": "sum across families of each family's median over three repeats",
+  "runtime_uncertainty": "hierarchical bootstrap over families and within-family repeats",
+  "model_load_download_training_included": false,
+  "input_family_load_included": false,
+  "temporary_fasta_write_included_for_classical": true,
+  "optimization_candidates": {
+    "exact_cross_family_batching": "combine adjacent small families up to 250000 raw residues, retain exact full-coverage embeddings and identical predictions",
+    "budgeted_long_sequence_pilot": "at most two 1022-residue windows per sequence, evenly covering termini; reject unless every primary quality metric degrades by at most 2 percent",
+    "runtime_router": "five-fold out-of-fold GradientBoostingRegressor using log family size, total residues, median and maximum length, and MAFFT auto strategy; 100 trees, depth 2, learning rate 0.05, Huber loss; choose the pipeline with lower predicted log runtime; development result requires a new external confirmation"
+  },
+  "optimization_success": {
+    "minimum_runtime_reduction_vs_best_classical_percent": 15,
+    "maximum_relative_degradation_each_primary_quality_metric_percent": 2,
+    "primary_quality_metrics": [
+      "representation_weighted_rmse",
+      "quantile_balanced_mae",
+      "log_neff_error"
+    ]
+  },
+  "stopping_rule": "do not add further architecture or hyperparameter variants after the three frozen candidates",
+  "fresh_confirmation_required_after_selection": true
+}

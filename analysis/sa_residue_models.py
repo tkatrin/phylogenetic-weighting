@@ -162,6 +162,42 @@ def _family_length_features(lengths: np.ndarray) -> np.ndarray:
     ).astype(np.float32)
 
 
+def residue_static_features_from_arrays(
+    summaries: np.ndarray,
+    lengths: np.ndarray,
+    projection_dim: int = 128,
+) -> np.ndarray:
+    """Build one family's residue-aware features without filesystem I/O."""
+    summaries = np.asarray(summaries, dtype=np.float32)
+    lengths = np.asarray(lengths, dtype=np.int64)
+    if summaries.shape != (len(lengths), 5 * projection_dim):
+        raise ValueError("Residue summaries and lengths have incompatible shapes")
+    if len(lengths) == 0 or np.any(lengths < 1):
+        raise ValueError("Every sequence must have positive length")
+    mean = summaries[:, :projection_dim]
+    standard_deviation = summaries[:, projection_dim : 2 * projection_dim]
+    segments = summaries[:, 2 * projection_dim :].reshape(
+        len(lengths),
+        3,
+        projection_dim,
+    )
+    centered_summary = summaries - summaries.mean(axis=0, keepdims=True)
+    internal_shape = np.concatenate(
+        [
+            standard_deviation,
+            *(segments[:, position] - mean for position in range(3)),
+        ],
+        axis=1,
+    )
+    result = np.concatenate(
+        [centered_summary, internal_shape, _family_length_features(lengths)],
+        axis=1,
+    ).astype(np.float32)
+    if not np.isfinite(result).all():
+        raise ValueError("Residue static features contain non-finite values")
+    return result
+
+
 def load_residue_static_features(
     rows: pd.DataFrame,
     store_root: str | Path,
@@ -193,31 +229,10 @@ def load_residue_static_features(
         ).astype(np.int64)
         if summaries.shape != (len(group), 5 * projection_dim):
             raise ValueError(f"Invalid summary shape for {family_id}")
-        mean = summaries[:, :projection_dim]
-        standard_deviation = summaries[
-            :,
-            projection_dim : 2 * projection_dim,
-        ]
-        segments = summaries[:, 2 * projection_dim :].reshape(
-            len(group),
-            3,
+        result[index] = residue_static_features_from_arrays(
+            summaries,
+            np.diff(offsets),
             projection_dim,
-        )
-        centered_summary = summaries - summaries.mean(
-            axis=0,
-            keepdims=True,
-        )
-        internal_shape = np.concatenate(
-            [
-                standard_deviation,
-                *(segments[:, position] - mean for position in range(3)),
-            ],
-            axis=1,
-        )
-        length_features = _family_length_features(np.diff(offsets))
-        result[index] = np.concatenate(
-            [centered_summary, internal_shape, length_features],
-            axis=1,
         )
     if not np.isfinite(result).all():
         raise ValueError("Residue static features contain non-finite values")

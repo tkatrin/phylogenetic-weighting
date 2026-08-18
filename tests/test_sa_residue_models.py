@@ -23,6 +23,7 @@ from analysis.sa_residue_models import (
     ensemble_seed_predictions,
     listwise_family_loss,
     load_residue_static_features,
+    residue_static_features_from_arrays,
     soft_rank,
     soft_spearman_loss,
 )
@@ -198,6 +199,12 @@ class SaResidueModelTests(unittest.TestCase):
                 atol=1e-6,
             )
             self.assertTrue(np.isfinite(features).all())
+            direct = residue_static_features_from_arrays(
+                summaries,
+                np.diff(offsets),
+                projection_dim=3,
+            )
+            np.testing.assert_allclose(features, direct)
 
     def test_seed_ensemble_preserves_family_normalization(self):
         records = []

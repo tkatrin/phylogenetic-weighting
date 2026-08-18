@@ -8,6 +8,7 @@
 4. [Масштабирование MAFFT](reports/research/PANTHER_ALIGNMENT_SCALING_RU.md) — сложность и область преимущества по скорости.
 5. [Финальная проверка правила](reports/research/PANTHER_ALIGNMENT_RULE_CONFIRMATION_RU.md) — следующие 200 семейств и текущий итог.
 6. [Строгое end-to-end сравнение](reports/research/MAFFT_END_TO_END_QUALITY_CONFIRMATION_RU.md) — веса из реально построенных MAFFT MSA, Хеникафф и clustering отдельно, качество и полное время.
+7. [Interleaved-бенчмарк и оптимизация inference](reports/research/INTERLEAVED_SPEED_OPTIMIZATION_RU.md) — три повтора, exact batching, двухоконный вариант и OOF runtime-router.
 
 ## Эволюция задачи и метрик
 
@@ -37,13 +38,14 @@
 
 ## Финальные числа
 
-На независимом confirmation holdout из 200 PANTHER-семейств новый строгий запуск дал:
+На 200 PANTHER confirmation-семействах три interleaved-повтора дали:
 
-- SaAMPLIFY: 1167,0 с;
-- MAFFT + Хеникафф: 902,6 с, включая выравнивание;
-- MAFFT + clustering: 924,1 с, включая выравнивание;
+- SaAMPLIFY: 1248,2 с;
+- MAFFT + Хеникафф: 913,6 с, включая выравнивание;
+- MAFFT + clustering: 935,4 с, включая выравнивание;
 - модель лучше обоих методов по трём основным метрикам качества и Z2;
-- совместный критерий не пройден, потому что точечное преимущество по времени принадлежит MAFFT;
-- скорость нестабильна между повторами, поэтому до interleaved benchmark нельзя заявлять устойчивое превосходство ни одного pipeline.
+- exact cross-family batching ускоряет Sa до 1055,3 с без изменения предсказаний;
+- двухоконный вариант и OOF runtime-router не проходят совместный критерий;
+- совместный критерий не пройден, потому что преимущество по времени остаётся у MAFFT.
 
-Точные строки по семействам и протокол находятся в [`reports/data/mafft_end_to_end_quality_confirmation/`](reports/data/mafft_end_to_end_quality_confirmation/).
+Точные строки и протоколы находятся в [`reports/data/interleaved_speed_optimization/`](reports/data/interleaved_speed_optimization/).

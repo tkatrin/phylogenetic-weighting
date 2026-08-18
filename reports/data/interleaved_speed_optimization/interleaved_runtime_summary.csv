@@ -1,0 +1,4 @@
+method_name,families,repeat_rows,sum_family_median_seconds,median_family_seconds
+sa_multiscale_density__panther_development800__seed_ensemble,200,600,1248.2232450482552,2.3036203125084285
+mafft_henikoff_end_to_end,200,600,913.6002012803801,1.5054227085202
+mafft_frozen_clustering_end_to_end,200,600,935.399497573555,1.4899954380234703

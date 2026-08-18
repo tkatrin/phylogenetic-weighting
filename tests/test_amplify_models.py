@@ -12,6 +12,7 @@ from analysis.amplify_models import (
     install_non_cuda_xformers_compat,
     projected_residue_summary,
     residue_mean_pool,
+    sequence_chunk_windows,
     torch_dtype,
 )
 
@@ -113,7 +114,34 @@ class AmplifyModelsTest(unittest.TestCase):
             artifacts["summaries"][1], projected_residue_summary(second)
         )
         np.testing.assert_array_equal(artifacts["offsets"], [0, 4, 6])
+        np.testing.assert_array_equal(artifacts["embedded_lengths"], [4, 2])
         self.assertEqual(timing["model_chunks"], 3)
+
+    def test_budgeted_windows_cover_termini_and_keep_original_length(self):
+        self.assertEqual(
+            sequence_chunk_windows("ABCDEFGHIJ", 4),
+            ["ABCD", "EFGH", "IJ"],
+        )
+        self.assertEqual(
+            sequence_chunk_windows("ABCDEFGHIJ", 4, max_chunks=2),
+            ["ABCD", "GHIJ"],
+        )
+        artifacts, timing = embed_family_pooled_and_projected_summaries(
+            _FakeEmbeddingModel(),
+            _FakeTokenizer(),
+            ["ACDEACDE"],
+            np.eye(2, dtype=np.float32),
+            torch.device("cpu"),
+            token_budget=10,
+            max_batch_size=4,
+            expected_dimension=2,
+            max_residues_per_chunk=2,
+            max_chunks_per_sequence=2,
+        )
+        np.testing.assert_array_equal(artifacts["lengths"], [8])
+        np.testing.assert_array_equal(artifacts["embedded_lengths"], [4])
+        self.assertEqual(timing["model_chunks"], 2)
+        self.assertEqual(timing["residue_tokens"], 4)
 
     def test_embedding_hidden_state_supports_attribute_logits_and_tuple(self):
         output = type(

@@ -1,0 +1,7 @@
+method_name,ran_first,n_runs,mean_runtime_over_family_median,median_runtime_over_family_median
+sa_multiscale_density__panther_development800__seed_ensemble,False,288,1.0002885799298378,1.0
+sa_multiscale_density__panther_development800__seed_ensemble,True,312,0.9949201286709691,1.0
+mafft_henikoff_end_to_end,False,312,1.0047762743204731,1.0
+mafft_henikoff_end_to_end,True,288,1.0086161187961868,1.0
+mafft_frozen_clustering_end_to_end,False,312,1.0048962185344656,1.0
+mafft_frozen_clustering_end_to_end,True,288,1.0087284679535442,1.0

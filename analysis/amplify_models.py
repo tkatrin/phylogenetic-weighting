@@ -263,6 +263,28 @@ def projected_residue_summary(
     ).astype(np.float32)
 
 
+def sequence_chunk_windows(
+    sequence: str,
+    chunk_size: int,
+    max_chunks: int | None = None,
+) -> list[str]:
+    """Split a sequence fully or sample evenly spaced fixed-size windows."""
+    if not sequence or chunk_size < 1:
+        raise ValueError("sequence and chunk_size must be positive")
+    if max_chunks is not None and max_chunks < 1:
+        raise ValueError("max_chunks must be positive")
+    starts = list(range(0, len(sequence), chunk_size))
+    if max_chunks is not None and len(starts) > max_chunks:
+        if max_chunks == 1:
+            starts = [max((len(sequence) - chunk_size) // 2, 0)]
+        else:
+            last_start = max(len(sequence) - chunk_size, 0)
+            starts = np.rint(
+                np.linspace(0, last_start, num=max_chunks)
+            ).astype(int).tolist()
+    return [sequence[start : start + chunk_size] for start in starts]
+
+
 def embed_family_projected_residues(
     model,
     tokenizer,
@@ -396,6 +418,7 @@ def embed_family_pooled_and_projected_summaries(
     max_batch_size: int,
     expected_dimension: int = 640,
     max_residues_per_chunk: int | None = None,
+    max_chunks_per_sequence: int | None = None,
 ) -> tuple[dict[str, np.ndarray], dict[str, float | int]]:
     """Compute pooled embeddings and residue summaries in one model pass.
 
@@ -414,13 +437,21 @@ def embed_family_pooled_and_projected_summaries(
         )
     if max_residues_per_chunk is not None and max_residues_per_chunk < 1:
         raise ValueError("max_residues_per_chunk must be positive")
+    if max_chunks_per_sequence is not None and max_chunks_per_sequence < 1:
+        raise ValueError("max_chunks_per_sequence must be positive")
     chunk_sequences: list[str] = []
     chunk_parents: list[int] = []
+    embedded_lengths = np.zeros(len(sequences), dtype=np.int64)
     for parent, sequence in enumerate(sequences):
         chunk_size = max_residues_per_chunk or len(sequence)
-        for start in range(0, len(sequence), chunk_size):
-            chunk_sequences.append(sequence[start : start + chunk_size])
+        for chunk in sequence_chunk_windows(
+            sequence,
+            chunk_size,
+            max_chunks_per_sequence,
+        ):
+            chunk_sequences.append(chunk)
             chunk_parents.append(parent)
+            embedded_lengths[parent] += len(chunk)
     batches = token_budget_batches(
         chunk_sequences,
         token_budget=token_budget,
@@ -506,7 +537,7 @@ def embed_family_pooled_and_projected_summaries(
     offsets = np.concatenate(
         [np.zeros(1, dtype=np.int64), np.cumsum(lengths, dtype=np.int64)]
     )
-    embeddings = (embedding_sums / lengths[:, None]).astype(np.float32)
+    embeddings = (embedding_sums / embedded_lengths[:, None]).astype(np.float32)
     summaries = np.vstack(
         [
             projected_residue_summary(np.concatenate(parts, axis=0))
@@ -518,6 +549,7 @@ def embed_family_pooled_and_projected_summaries(
         "summaries": summaries,
         "offsets": offsets,
         "lengths": lengths,
+        "embedded_lengths": embedded_lengths,
     }, {
         "embedding_seconds": time.perf_counter() - started,
         "n_batches": len(batches),
@@ -527,6 +559,7 @@ def embed_family_pooled_and_projected_summaries(
         "input_sequences": len(sequences),
         "model_chunks": len(chunk_sequences),
         "max_residues_per_chunk": max_residues_per_chunk,
+        "max_chunks_per_sequence": max_chunks_per_sequence,
     }
 
 

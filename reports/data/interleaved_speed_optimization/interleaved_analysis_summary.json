@@ -1,0 +1,79 @@
+{
+  "families": 200,
+  "repeats": 3,
+  "primary_runtime_estimator": "sum of within-family medians",
+  "method_total_seconds": {
+    "sa_multiscale_density__panther_development800__seed_ensemble": 1248.2232450482552,
+    "mafft_henikoff_end_to_end": 913.6002012803801,
+    "mafft_frozen_clustering_end_to_end": 935.399497573555
+  },
+  "router": [
+    {
+      "baseline": "mafft_henikoff_end_to_end",
+      "families": 200,
+      "router_sa_choices": 12,
+      "router_classical_choices": 188,
+      "model_total_seconds": 1248.2232450482552,
+      "classical_total_seconds": 913.6002012803801,
+      "router_total_seconds": 865.3206165697193,
+      "oracle_total_seconds": 649.755828909867,
+      "router_speedup_vs_best_always_percent": 5.284541820699973,
+      "routed_quality": {
+        "representation_weighted_rmse": 2.7402477500506732,
+        "quantile_balanced_mae": 0.9456210357244713,
+        "log_neff_error": 0.857142511714558,
+        "phylogenetic_z2": 0.06315289628803629
+      },
+      "model_quality": {
+        "representation_weighted_rmse": 0.9721073348190156,
+        "quantile_balanced_mae": 0.4594873018731947,
+        "log_neff_error": 0.15102087447152043,
+        "phylogenetic_z2": 0.026792142327854665
+      },
+      "relative_quality_degradation_percent": {
+        "representation_weighted_rmse": 181.8873648927714,
+        "quantile_balanced_mae": 105.79916612917314,
+        "log_neff_error": 467.56558635620814,
+        "phylogenetic_z2": 135.71424604735273
+      },
+      "speed_success_15_percent": false,
+      "quality_success_2_percent_each_primary": false,
+      "joint_success": false
+    },
+    {
+      "baseline": "mafft_frozen_clustering_end_to_end",
+      "families": 200,
+      "router_sa_choices": 18,
+      "router_classical_choices": 182,
+      "model_total_seconds": 1248.2232450482552,
+      "classical_total_seconds": 935.399497573555,
+      "router_total_seconds": 868.8908907367149,
+      "oracle_total_seconds": 672.205958954175,
+      "router_speedup_vs_best_always_percent": 7.110182014140987,
+      "routed_quality": {
+        "representation_weighted_rmse": 1.2371536515153256,
+        "quantile_balanced_mae": 0.5681600087422884,
+        "log_neff_error": 0.22546219165717354,
+        "phylogenetic_z2": 0.0314045943007895
+      },
+      "model_quality": {
+        "representation_weighted_rmse": 0.9721073348190156,
+        "quantile_balanced_mae": 0.4594873018731947,
+        "log_neff_error": 0.15102087447152043,
+        "phylogenetic_z2": 0.026792142327854665
+      },
+      "relative_quality_degradation_percent": {
+        "representation_weighted_rmse": 27.265128777745073,
+        "quantile_balanced_mae": 23.650861824922487,
+        "log_neff_error": 49.2920713418934,
+        "phylogenetic_z2": 17.21568927371464
+      },
+      "speed_success_15_percent": false,
+      "quality_success_2_percent_each_primary": false,
+      "joint_success": false
+    }
+  ],
+  "quality_metrics_source": "../analysis_outputs/panther_v19_mafft_end_to_end_quality/evaluation/metrics_per_family.csv",
+  "router_is_out_of_fold": true,
+  "router_is_fresh_external_confirmation": false
+}
