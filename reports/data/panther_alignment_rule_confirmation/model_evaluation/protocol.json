@@ -1,0 +1,27 @@
+{
+  "dataset": "PANTHER v19 fresh continuation holdout",
+  "families": 200,
+  "sequences": 24648,
+  "sampling_rank_min": 1474,
+  "sampling_rank_max": 1685,
+  "exact_sequence_overlap_count": 0,
+  "adaptive_method": "sa_multiscale_density__panther_development800__seed_ensemble",
+  "adaptive_training": "PANTHER development-800, excluding disclosed test-200",
+  "adaptive_checkpoints": "five seeds selected and refitted before fresh data evaluation",
+  "adaptive_predictions_written_before_target_access": "adaptive_predictions_before_target_access.csv.gz",
+  "fresh_targets_used_for_selection": false,
+  "fresh_targets_used_for_inference": false,
+  "fresh_targets_used_for_evaluation_only": true,
+  "fresh_holdout_disclosed_once": true,
+  "fresh_holdout_allowed_for_future_selection": false,
+  "panther_clustering_config_source": "analysis_outputs/panther_v19_classical/protocol.json",
+  "panther_clustering_config_frozen_before_fresh_evaluation": {
+    "config_id": "gap_ignored__similarity_adjusted__t0.550__p0.75",
+    "identity_mode": "gap_ignored",
+    "weighting_mode": "similarity_adjusted",
+    "threshold": 0.55,
+    "power": 0.75
+  },
+  "evaluation_rooting": "official PANTHER as_is root",
+  "primary_metric": "runtime confirmation only; quality metrics are secondary and untouched by the frozen speed rule"
+}

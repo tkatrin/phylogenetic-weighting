@@ -1,0 +1,65 @@
+{
+  "classical_total_seconds": {
+    "mafft_henikoff_end_to_end": 913.6002012803801,
+    "mafft_frozen_clustering_end_to_end": 935.399497573555
+  },
+  "best_classical_total_seconds": 913.6002012803801,
+  "minimum_speedup_percent": 15.0,
+  "maximum_quality_degradation_percent": 2.0,
+  "variants": {
+    "exact_cross_family_batching": {
+      "total_seconds": 1055.3263225823757,
+      "speedup_vs_best_classical_percent": -15.512925796576127,
+      "quality": {
+        "representation_weighted_rmse": {
+          "model": 0.9721073348190157,
+          "variant": 0.9721073348190157,
+          "relative_degradation_percent": 0.0,
+          "within_tolerance": true
+        },
+        "quantile_balanced_mae": {
+          "model": 0.4594873018731947,
+          "variant": 0.4594873018731947,
+          "relative_degradation_percent": 0.0,
+          "within_tolerance": true
+        },
+        "log_neff_error": {
+          "model": 0.1510208744715204,
+          "variant": 0.15102087447152043,
+          "relative_degradation_percent": 2.220446049250313e-14,
+          "within_tolerance": true
+        }
+      },
+      "speed_success": false,
+      "quality_success": true,
+      "joint_success": false
+    },
+    "budgeted_two_windows": {
+      "total_seconds": 1065.826873539947,
+      "speedup_vs_best_classical_percent": -16.66228532417422,
+      "quality": {
+        "representation_weighted_rmse": {
+          "model": 0.9721073348190157,
+          "variant": 0.9724565785261473,
+          "relative_degradation_percent": 0.03592645530203775,
+          "within_tolerance": true
+        },
+        "quantile_balanced_mae": {
+          "model": 0.4594873018731947,
+          "variant": 0.4594834029306586,
+          "relative_degradation_percent": -0.0008485419554005169,
+          "within_tolerance": true
+        },
+        "log_neff_error": {
+          "model": 0.1510208744715204,
+          "variant": 0.15168844719566305,
+          "relative_degradation_percent": 0.44204003352432686,
+          "within_tolerance": true
+        }
+      },
+      "speed_success": false,
+      "quality_success": true,
+      "joint_success": false
+    }
+  }
+}

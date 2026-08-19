@@ -1,0 +1,4 @@
+method_name,total_seconds,time_definition
+sa_multiscale_density__panther_development800__seed_ensemble,1166.9999788305722,SaAMPLIFY embeddings + frozen five-seed head
+mafft_henikoff_end_to_end,902.5533661074587,MAFFT + parse + encode + Henikoff weights
+mafft_frozen_clustering_end_to_end,924.1311020894791,MAFFT + parse + encode + frozen clustering weights

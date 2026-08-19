@@ -1,0 +1,26 @@
+{
+  "purpose": "independent confirmation of the post-hoc alignment speed rule",
+  "rule_source": "analysis_outputs/panther_v19_alignment_scaling",
+  "rule_frozen_before_new_runtime_measurement": true,
+  "rule": {
+    "choose_sa_amplify_when": "ANO <= 589 and raw_length_max > 1745",
+    "otherwise": "MAFFT --auto plus classical weighting"
+  },
+  "confirmation_dataset": "analysis_outputs/panther_v19_alignment_rule_confirmation_holdout",
+  "sampling_rank_minimum": 1474,
+  "families": 200,
+  "sa_amplify_choices_before_timing": 30,
+  "mafft_choices_before_timing": 170,
+  "primary_success_criterion": "frozen hybrid total wall-clock lower than both always-MAFFT+Henikoff and always-SaAMPLIFY",
+  "secondary_criteria": [
+    "SaAMPLIFY total wall-clock lower than MAFFT+Henikoff within rule-selected families",
+    "report paired family bootstrap uncertainty",
+    "report sensitivity to the slowest MAFFT family"
+  ],
+  "mafft_command": "mafft --auto --amino --thread 10 --quiet FAMILY.fasta",
+  "sa_runtime": "warm locally cached SaAMPLIFY-120M embeddings plus the frozen five-seed multiscale head",
+  "model_or_software_download_time_included": false,
+  "training_time_included": false,
+  "rule_tuning_on_confirmation": false,
+  "confirmation_allowed_for_future_rule_tuning": false
+}

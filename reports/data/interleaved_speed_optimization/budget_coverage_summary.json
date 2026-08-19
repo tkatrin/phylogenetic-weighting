@@ -1,0 +1,12 @@
+{
+  "sequences": 24648,
+  "families": 200,
+  "affected_sequences": 108,
+  "affected_sequence_percent": 0.4381694255111977,
+  "affected_families": 23,
+  "raw_residues": 12241838,
+  "embedded_residues": 12155040,
+  "removed_residues": 86798,
+  "removed_residue_percent": 0.7090275169463922,
+  "maximum_raw_sequence_length": 9892
+}

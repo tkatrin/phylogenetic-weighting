@@ -1,0 +1,31 @@
+{
+  "dataset": "../analysis_outputs/panther_v19_alignment_rule_confirmation_holdout",
+  "families": 200,
+  "sequences": 24648,
+  "raw_residues": 12241838,
+  "repeats": 3,
+  "schedule_seed": 20260819,
+  "schedule": "family shuffle per repeat; within-family pipeline order randomization",
+  "warmup_family": "PTHR41878",
+  "warmup_seconds_excluded": 0.4308152089943178,
+  "model_load_seconds_excluded": 0.5768383330432698,
+  "mafft_version": "v7.526 (2024/Apr/26)",
+  "mafft_threads": 10,
+  "sa_model_id": "chandar-lab/SaAMPLIFY_120M",
+  "sa_model_revision": "4b3eae68e31178079b9a7df7ab6ddb5eedcad939",
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "token_budget": 8192,
+  "max_batch_size": 128,
+  "max_residues_per_chunk": 1022,
+  "used_non_cuda_xformers_compat": true,
+  "patched_non_cuda_attention_reshape": true,
+  "temporary_fasta_write_included": true,
+  "input_family_load_included": false,
+  "runtime_estimator": "sum of within-family medians across repeats",
+  "machine": {
+    "system": "Darwin",
+    "release": "25.5.0",
+    "architecture": "arm64"
+  }
+}

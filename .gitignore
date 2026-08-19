@@ -1,12 +1,19 @@
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
 
 data/*
 !data/.gitkeep
 
 results/*
 !results/.gitkeep
+
+analysis_outputs/
 
 models/*
 !models/.gitkeep
@@ -31,7 +38,12 @@ reports/*.blg
 *.pth
 *.ckpt
 
+# Small, reviewable tables used to audit the published conclusions.
+!reports/data/**/*.csv
+!reports/data/**/*.json
+
 .DS_Store
 .env
 .venv/
+.venv-*/
 venv/

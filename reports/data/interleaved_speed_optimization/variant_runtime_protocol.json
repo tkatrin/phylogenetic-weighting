@@ -1,0 +1,32 @@
+{
+  "dataset": "../analysis_outputs/panther_v19_alignment_rule_confirmation_holdout",
+  "families": 200,
+  "sequences": 24648,
+  "raw_residues": 12241838,
+  "variants": [
+    "exact_cross_family_batching",
+    "budgeted_two_windows"
+  ],
+  "repeats": 3,
+  "schedule_seed": 20260819,
+  "cohorts": 45,
+  "cohort_residue_budget": 250000,
+  "cohort_order": "adjacent sampling-rank families, shuffled by cohort per repeat",
+  "variant_order": "alternating within each cohort",
+  "primary_runtime_estimator": "sum of within-cohort medians over repeats",
+  "model_load_seconds_excluded": 0.4625631659873761,
+  "warmup_seconds_excluded": 5.957733875024132,
+  "token_budget": 8192,
+  "max_batch_size": 128,
+  "max_residues_per_chunk": 1022,
+  "budgeted_max_chunks_per_sequence": 2,
+  "used_non_cuda_xformers_compat": true,
+  "patched_non_cuda_attention_reshape": true,
+  "device": "mps",
+  "dtype": "torch.bfloat16",
+  "machine": {
+    "system": "Darwin",
+    "release": "25.5.0",
+    "architecture": "arm64"
+  }
+}

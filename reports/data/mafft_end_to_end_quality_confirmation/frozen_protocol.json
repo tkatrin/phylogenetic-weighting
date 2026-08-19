@@ -1,0 +1,38 @@
+{
+  "purpose": "joint end-to-end speed and quality comparison from raw FASTA",
+  "frozen_on": "2026-08-18",
+  "frozen_before_new_mafft_weights": true,
+  "dataset": "PANTHER v19 alignment-rule confirmation holdout",
+  "families": 200,
+  "sampling_rank_minimum": 1474,
+  "methods": {
+    "sa_amplify": "frozen SaAMPLIFY-120M multiscale five-seed ensemble trained on PANTHER development-800",
+    "henikoff": "raw FASTA -> MAFFT --auto -> Henikoff position weights",
+    "clustering": "raw FASTA -> MAFFT --auto -> frozen PANTHER validation-selected clustering"
+  },
+  "mafft_command": "mafft --auto --amino --thread 10 --quiet FAMILY.fasta",
+  "clustering_config": {
+    "config_id": "gap_ignored__similarity_adjusted__t0.550__p0.75",
+    "identity_mode": "gap_ignored",
+    "weighting_mode": "similarity_adjusted",
+    "threshold": 0.55,
+    "power": 0.75
+  },
+  "time_definition": {
+    "sa_amplify": "embedding compute plus frozen five-seed head",
+    "henikoff": "MAFFT plus alignment parsing, encoding and Henikoff computation",
+    "clustering": "MAFFT plus alignment parsing, encoding and frozen clustering computation"
+  },
+  "primary_balancing_metrics": [
+    "representation_weighted_rmse",
+    "quantile_balanced_mae",
+    "log_neff_error"
+  ],
+  "guardrail": "SaAMPLIFY phylogenetic_z2 <= 1.05 times the best classical phylogenetic_z2",
+  "joint_success": "SaAMPLIFY is lower than both classical methods on all three primary balancing metrics and total runtime, while satisfying the Z2 guardrail",
+  "family_macro_averaging": true,
+  "paired_family_bootstrap_resamples": 20000,
+  "new_hyperparameter_selection_on_confirmation": false,
+  "artifact_write_time_included": false,
+  "training_download_and_installation_time_included": false
+}

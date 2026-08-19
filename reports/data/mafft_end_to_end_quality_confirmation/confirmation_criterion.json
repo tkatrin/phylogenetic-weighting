@@ -1,0 +1,49 @@
+{
+  "balancing_checks": {
+    "representation_weighted_rmse": {
+      "model": 0.9721073348190157,
+      "classical": {
+        "mafft_henikoff_end_to_end": 2.9445350676252655,
+        "mafft_frozen_clustering_end_to_end": 1.2733085509515716
+      },
+      "model_lower_than_both": true
+    },
+    "quantile_balanced_mae": {
+      "model": 0.4594873018731947,
+      "classical": {
+        "mafft_henikoff_end_to_end": 0.9898877115393195,
+        "mafft_frozen_clustering_end_to_end": 0.5861287400903051
+      },
+      "model_lower_than_both": true
+    },
+    "log_neff_error": {
+      "model": 0.15102087447152043,
+      "classical": {
+        "mafft_henikoff_end_to_end": 0.9501773178350145,
+        "mafft_frozen_clustering_end_to_end": 0.2395240105232563
+      },
+      "model_lower_than_both": true
+    }
+  },
+  "z2": {
+    "model": 0.02679214232785471,
+    "classical": {
+      "mafft_henikoff_end_to_end": 0.06720008161356698,
+      "mafft_frozen_clustering_end_to_end": 0.0321976201356674
+    },
+    "best_classical": 0.0321976201356674,
+    "tolerance_multiplier": 1.05,
+    "model_within_tolerance": true
+  },
+  "runtime": {
+    "model": 1166.9999788305722,
+    "classical": {
+      "mafft_henikoff_end_to_end": 902.5533661074587,
+      "mafft_frozen_clustering_end_to_end": 924.1311020894791
+    },
+    "model_faster_than_both": false
+  },
+  "quality_success": true,
+  "speed_success": false,
+  "joint_success": false
+}

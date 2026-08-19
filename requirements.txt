@@ -1,12 +1,5 @@
-numpy
-pandas
-scipy
-scikit-learn
-matplotlib
-torch
-transformers
-sentencepiece
-ete3
-pyyaml
-lightgbm
-xgboost
+# Default CPU analysis and test environment.
+-r requirements-analysis.txt
+
+# Install requirements-amplify-120m.txt for the main SaAMPLIFY pipeline.
+# Use requirements-esm2-150m.txt in a separate environment for fair-esm.

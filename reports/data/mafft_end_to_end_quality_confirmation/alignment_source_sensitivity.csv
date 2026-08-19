@@ -1,0 +1,5 @@
+method,alignment_source,phylogenetic_z2,representation_weighted_rmse,quantile_balanced_mae,log_neff_error,median_within_family_weight_correlation_to_supplied_msa,median_absolute_weight_difference_to_supplied_msa
+henikoff,supplied_panther_msa,0.029221,1.170726,0.551621,0.231185,1.0,0.0
+henikoff,new_mafft_from_raw_fasta,0.067200,2.944535,0.989888,0.950177,0.429342,0.763832
+frozen_clustering,supplied_panther_msa,0.031506,1.239569,0.572775,0.202242,1.0,0.0
+frozen_clustering,new_mafft_from_raw_fasta,0.032198,1.273309,0.586129,0.239524,0.985940,0.061995

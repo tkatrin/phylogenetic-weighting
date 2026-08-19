@@ -1,0 +1,22 @@
+{
+  "dataset": "PANTHER v19 alignment-rule confirmation holdout",
+  "families": 200,
+  "sequences": 24648,
+  "sampling_rank_min": 1474,
+  "sampling_rank_max": 1685,
+  "exact_sequence_overlap_count": 0,
+  "classical_weights_source": "the exact newly constructed MAFFT alignment whose wall-clock is in runtime_by_family",
+  "classical_alignment_hash_verified_per_family": true,
+  "classical_hyperparameter_tuning_on_confirmation": false,
+  "model_predictions_source": "../analysis_outputs/panther_v19_alignment_rule_confirmation_model_evaluation/adaptive_predictions_before_target_access.csv.gz",
+  "target_used_for_inference": false,
+  "time_includes": {
+    "mafft_henikoff_end_to_end": "alignment + parsing + encoding + Henikoff weights",
+    "mafft_frozen_clustering_end_to_end": "alignment + parsing + encoding + frozen clustering weights",
+    "sa_multiscale_density__panther_development800__seed_ensemble": "SaAMPLIFY embedding compute + frozen five-seed head"
+  },
+  "artifact_io_in_pipeline_time": false,
+  "training_and_download_time_included": false,
+  "runtime_measurement_schedule": "SaAMPLIFY and MAFFT were measured in separate sequential runs, not interleaved",
+  "joint_confirmation_rule": "SaAMPLIFY lower than both classical methods on representation-weighted RMSE, quantile-balanced MAE, log-Neff error and total runtime; Z2 no more than 1.05 times the best classical Z2"
+}

@@ -1,0 +1,20 @@
+{
+  "dataset": "../analysis_outputs/panther_v19_alignment_rule_confirmation_holdout",
+  "families": 200,
+  "sequences": 24648,
+  "raw_residues": 12241838,
+  "mafft_version": "v7.526 (2024/Apr/26)",
+  "mafft_command": "mafft --auto --amino --thread 10 --quiet FAMILY.fasta",
+  "mafft_auto_threshold_source": "installed MAFFT 7.526 launcher lines 1290-1336",
+  "machine": {
+    "system": "Darwin",
+    "release": "25.5.0",
+    "architecture": "arm64"
+  },
+  "sa_model_load_seconds_not_charged_per_family": true,
+  "sa_embedding_model_already_loaded": true,
+  "classical_predictions_saved_from_same_mafft_run": true,
+  "prediction_artifact_io_included_in_pipeline_time": false,
+  "classical_pipeline_time_definition": "MAFFT wall-clock + alignment parse + alignment encode + the selected weighting computation",
+  "installation_and_download_time_included": false
+}

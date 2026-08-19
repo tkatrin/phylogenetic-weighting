@@ -1,0 +1,10 @@
+{
+  "families": 200,
+  "sequences": 24648,
+  "sa_embedding_compute_seconds": 1120.1019796613255,
+  "adaptive_head_total_seconds": 46.89799916924676,
+  "henikoff_from_supplied_msa_seconds": 3.1919044179376215,
+  "all_frozen_clustering_predictions_from_supplied_msa_seconds": 39.833478836284485,
+  "msa_construction_time_included_for_classical_methods": false,
+  "model_download_or_load_time_included_for_adaptive_method": false
+}
